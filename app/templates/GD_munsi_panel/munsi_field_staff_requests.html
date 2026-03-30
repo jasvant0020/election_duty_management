@@ -1,0 +1,336 @@
+{% extends "GD_munsi_panel/base.html" %}
+{% block page_title %}Field Staff Requests{% endblock %}
+{% block content %}
+{% include "error_message/error_message.html" %}
+
+<div x-data="requestManager()" x-init="init()" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <h2 class="text-3xl font-bold text-gray-800 mb-8">
+        Field Staff Requests
+    </h2>
+
+    <!-- Tabs -->
+    <div class="mb-10">
+        <div class="flex w-full sm:w-fit sm:inline-flex overflow-x-auto p-1 bg-gray-100 rounded-xl shadow-sm gap-2 sm:gap-0">
+
+            <!-- Pending -->
+            <button @click="tab='pending'"
+                :class="tab==='pending' 
+                    ? 'bg-white text-indigo-600 shadow-md' 
+                    : 'text-gray-600 hover:text-indigo-600'"
+                class="px-6 py-2 rounded-lg text-sm font-semibold transition-all duration-200">
+                <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-yellow-500"></span>
+                    Pending
+                </span>
+            </button>
+
+            <!-- Approved -->
+            <button @click="tab='approved'"
+                :class="tab==='approved' 
+                    ? 'bg-white text-green-600 shadow-md' 
+                    : 'text-gray-600 hover:text-green-600'"
+                class="px-6 py-2 rounded-lg text-sm font-semibold transition-all duration-200">
+                <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                    Approved
+                </span>
+            </button>
+
+            <!-- Rejected -->
+            <button @click="tab='rejected'"
+                :class="tab==='rejected' 
+                    ? 'bg-white text-red-600 shadow-md' 
+                    : 'text-gray-600 hover:text-red-600'"
+                class="px-6 py-2 rounded-lg text-sm font-semibold transition-all duration-200">
+                <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                    Rejected
+                </span>
+            </button>
+
+        </div>
+    </div>
+
+
+    <!-- GRID -->
+    <div x-show="tab==='pending'" 
+        class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+
+        <!-- 🔥 NEW LIVE REQUESTS -->
+        <template x-if="pendingRequests.length > 0">
+            <div class="col-span-full flex items-center gap-4 my-2">
+                <div class="flex-1 h-px bg-indigo-300"></div>
+                <span class="text-xs font-semibold text-indigo-600">
+                    🔔 New Requests
+                </span>
+                <div class="flex-1 h-px bg-indigo-300"></div>
+            </div>
+        </template>
+
+        <template x-for="req in pendingRequests" :key="req.id">
+            <div @click="openModal(req)"
+                class="cursor-pointer bg-indigo-50 p-4 rounded-xl shadow hover:shadow-lg transition text-center animate-pulse">
+
+                <img :src="req.image"
+                    class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-indigo-500">
+
+                <h3 class="mt-2 text-sm font-semibold text-gray-800"
+                    x-text="req.name"></h3>
+                
+                <h3 class="mt-2 text-sm font-semibold text-gray-800"
+                    x-text="req.id"></h3>
+            </div>
+        </template>
+
+
+        <!-- 📂 OLD REQUESTS DIVIDER -->
+        <template x-if="pendingRequests.length > 0">
+            <div class="col-span-full flex items-center gap-4 my-4">
+                <div class="flex-1 h-px bg-gray-300"></div>
+                <span class="text-xs font-semibold text-gray-500">
+                    Earlier Requests
+                </span>
+                <div class="flex-1 h-px bg-gray-300"></div>
+            </div>
+        </template>
+
+
+        <!-- Existing Django Requests -->
+        {% for req in pending_requests %}
+            <div @click="openModal({
+                    id: '{{ req.id }}',
+                    request_number: '{{ req.request_number }}',
+                    name: '{{ req.staff.first_name }} {{ req.staff.last_name }}',
+                    image: '{{ req.staff.photo_url }}',
+                    subject: `{{ req.subject|escapejs }}`,
+                    message: `{{ req.message|escapejs }}`,
+                    date: '{{ req.submitted_at }}'
+                })"
+                class="cursor-pointer bg-indigo-50 p-4 rounded-xl shadow hover:shadow-lg transition text-center">
+
+                <img src="{{ req.staff.photo_url }}"
+                    class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-indigo-500">
+
+                <h3 class="mt-2 text-sm font-semibold text-gray-800">
+                    {{ req.staff.first_name }} {{ req.staff.last_name }}
+                </h3>
+                <p class="text-xs text-gray-700">
+                    Request id:
+                    {{ req.request_number  }}
+                </p>
+            </div>
+        {% endfor %}
+
+    </div>
+
+    <div x-show="tab==='approved'" 
+        class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+
+        {% for req in approved_requests %}
+        <div 
+            @click="openModal({
+                id: '{{ req.id }}',
+                request_number: '{{ req.request_number }}',
+                name: '{{ req.staff.first_name }} {{ req.staff.last_name }}',
+                image: '{{ req.staff.photo_url }}',
+                subject: `{{ req.subject|escapejs }}`,
+                message: `{{ req.message|escapejs }}`,
+                date: '{{ req.submitted_at }}',
+                status: 'approved'
+            })"
+            class="cursor-pointer bg-green-50 p-4 rounded-xl shadow hover:shadow-lg transition text-center">
+            <img src="{{ req.staff.photo_url }}"
+                class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-green-500">
+
+            <h3 class="mt-2 text-sm font-semibold text-gray-800">
+                {{ req.staff.first_name }} {{ req.staff.last_name }}
+            </h3>
+
+            <p class="text-xs text-gray-700">
+                Request id:
+                {{ req.request_number  }}
+            </p>
+        </div>
+        {% empty %}
+        <p class="col-span-full text-gray-500">No approved requests.</p>
+        {% endfor %}
+    </div>
+
+    <div x-show="tab==='rejected'" 
+        class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+
+        {% for req in rejected_requests %}
+        <div 
+            @click="openModal({
+                id: '{{ req.id }}',
+                request_number: '{{ req.request_number }}',
+                name: '{{ req.staff.first_name }} {{ req.staff.last_name }}',
+                image: '{{ req.staff.photo_url }}',
+                subject: `{{ req.subject|escapejs }}`,
+                message: `{{ req.message|escapejs }}`,
+                date: '{{ req.submitted_at }}',
+                status: 'rejected'
+            })"
+            class="cursor-pointer bg-red-50 p-4 rounded-xl shadow hover:shadow-lg transition text-center"
+        >
+            <img src="{{ req.staff.photo_url }}"
+                class="w-16 h-16 rounded-full mx-auto object-cover border-2 border-red-500">
+
+            <h3 class="mt-2 text-sm font-semibold text-gray-800">
+                {{ req.staff.first_name }} {{ req.staff.last_name }}
+            </h3>
+
+            <p class="text-xs text-gray-700">
+                Request id:
+                {{ req.request_number  }}
+            </p>
+        </div>
+        {% empty %}
+        <p class="col-span-full text-gray-500">No rejected requests.</p>
+        {% endfor %}
+    </div>
+
+
+
+
+    <!-- ================= MODAL OVERLAY ================= -->
+
+    <div x-show="showModal"
+        x-transition
+        class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-6">
+
+        <div @click.outside="closeModal()"
+            class="bg-white w-full max-w-lg rounded-2xl shadow-2xl relative
+                    max-h-[90vh] flex flex-col">
+
+            <!-- Close Button -->
+            <button @click="closeModal()"
+                    class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-lg">
+                ✕
+            </button>
+
+            <!-- Scrollable Content -->
+            <div class="overflow-y-auto p-5 sm:p-6">
+
+                <!-- Staff Image -->
+                <div class="text-center">
+                    <img :src="modalData.image"
+                        class="w-24 h-24 rounded-full mx-auto object-cover border-4 border-indigo-500">
+
+                    <h3 class="mt-4 text-xl font-bold text-gray-800"
+                        x-text="modalData.name"></h3>
+                </div>
+
+                <!-- Details -->
+                <div class="mt-6 space-y-4 text-sm text-gray-700 wrap-break-word">
+
+                    <div>
+                        <p class="font-semibold text-gray-600">Request ID</p>
+                        <p x-text="modalData.request_number"
+                        class="bg-gray-100 p-3 rounded-lg"></p>
+                    </div>
+
+                    <div>
+                        <p class="font-semibold text-gray-600">Subject</p>
+                        <p x-text="modalData.subject"
+                        class="bg-gray-100 p-3 rounded-lg"></p>
+                    </div>
+
+                    <div>
+                        <p class="font-semibold text-gray-600">Message</p>
+                        <p x-text="modalData.message"
+                        class="bg-gray-100 p-3 rounded-lg whitespace-pre-wrap"></p>
+                    </div>
+
+                    <div>
+                        <p class="font-semibold text-gray-600">Submitted On</p>
+                        <p x-text="modalData.date"></p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Sticky Actions -->
+            <div class="border-t p-4 flex justify-between bg-white rounded-b-2xl">
+
+                <a :href="'{% url 'munsi_approve_request' 0 %}'.replace('0', modalData.id)"
+                class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm">
+                    Approve
+                </a>
+
+                <a :href="'{% url 'munsi_reject_request' 0 %}'.replace('0', modalData.id)"
+                class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 text-sm">
+                    Reject
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+function requestManager() {
+    return {
+        tab: 'pending',
+        showModal: false,
+        modalData: {},
+        pendingRequests: [],
+
+        openModal(data) {
+            this.modalData = data
+            this.showModal = true
+        },
+
+        closeModal() {
+            this.showModal = false
+        },
+
+        init() {
+            const socket = new WebSocket(
+                (window.location.protocol === "https:" ? "wss://" : "ws://")
+                + window.location.host
+                + "/ws/munsi-requests/"
+            );
+
+            socket.onmessage = (e) => {
+                const response = JSON.parse(e.data);
+
+                if (response.type === "new_request") {
+
+                    const formatted = {
+                        id: response.data.id,
+                        request_number: response.data.request_number,
+                        name: response.data.name,
+                        image: response.data.photo,
+                        subject: response.data.subject,
+                        message: response.data.message,
+                        date: new Date(response.data.date).toLocaleString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                            hour12: true
+                        })
+                    };
+
+                    this.pendingRequests.unshift(formatted);
+                }
+            };
+
+            socket.onclose = () => {
+                console.log("WebSocket closed");
+            };
+
+            socket.onopen = () => {
+                console.log("✅ WebSocket Connected");
+            };
+        }
+    }
+}
+</script>
+{% endblock %}

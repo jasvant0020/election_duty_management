@@ -1,0 +1,320 @@
+{% extends 'admin_panel/admin_base.html' %}
+{% block page_title %}Manage User{% endblock %}
+{% block content %}
+{% include "error_message/error_message.html" %}
+<div class="pt-15">
+
+    <div class="bg-white shadow rounded-2xl p-6 border-t-4 border-indigo-600">
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Manage User</h2>
+
+            <a href="{% url 'add_user' %}" 
+               class="px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700">
+                + Add New Personnel
+            </a>
+        </div>
+
+        <!-- Alpine Tabs -->
+        <div x-data="{ activeTab: 'all' }">
+
+            <!-- TAB BUTTONS -->
+            <div class="border-b border-gray-200 mb-6">
+                <nav class="flex space-x-6 -mb-px overflow-x-auto whitespace-nowrap scrollbar-hide">
+
+                    {% if request.user.role == "admin" %}
+                    <button @click="activeTab = 'users'"
+                        :class="activeTab === 'users' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500'"
+                        class="py-3 px-1 border-b-2 font-medium text-sm">
+                        Field Staff
+                    </button>
+
+                    <button @click="activeTab = 'gd'"
+                        :class="activeTab === 'gd' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500'"
+                        class="py-3 px-1 border-b-2 font-medium text-sm">
+                        GD Munshi
+                    </button>
+                    {% endif %}
+                    <button @click="activeTab = 'all'"
+                        :class="activeTab === 'all' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500'"
+                        class="py-3 px-1 border-b-2 font-medium text-sm">
+                        All Staff
+                    </button>
+
+                    <button @click="activeTab = 'suspended'"
+                        :class="activeTab === 'suspended' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500'"
+                        class="py-3 px-1 border-b-2 font-medium text-sm">
+                        Suspended
+                    </button>
+
+
+                </nav>
+            </div>
+
+
+            <!-- USERS TAB -->
+            <div x-show="activeTab === 'users'">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Users</h3>
+                <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left min-w-[900px]">
+                    <thead>
+                        <tr class="bg-gray-200 text-gray-700">
+                            <th class="p-3">Name</th>
+                            <th class="p-3 whitespace-nowrap">Email</th>
+                            <th class="p-3">Phone</th>
+                            <th class="p-3">Gender</th>
+                            <th class="p-3 whitespace-nowrap">DOB</th>
+                            <th class="p-3">Rank</th>
+                            <th class="p-3">Role</th>
+                            <th class="p-3 text-right whitespace-nowrap">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for officer in officers %}
+                            {% if officer.is_active and officer.role == "field_staff" %}
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="p-3 text-gray-800">{{ officer.first_name }} {{ officer.last_name }}</td>
+                                <td class="p-3 text-gray-800 whitespace-nowrap">{{ officer.email }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.phone }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.gender }}</td>
+                                <td class="p-3 text-gray-800 whitespace-nowrap">{% if officer.dob %}{{ officer.dob|date:"d-m-Y" }}{% else %}-{% endif %}</td>
+                                <td class="p-3 text-gray-800">{{ officer.rank }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.role }}</td>
+                                <td class="p-3 text-right whitespace-nowrap">
+                                    <a href="{% url 'edit_user' officer.id %}" class="px-3 py-1 bg-yellow-500 text-white rounded">Edit</a>
+                                    {% if officer.id != request.user.id %}
+                                    <form method="POST"
+                                        action="{% url 'toggle_user_status' officer.id %}"
+                                        class="inline">
+                                        {% csrf_token %}
+
+                                        {% if officer.is_active %}
+                                            <button type="submit"
+                                                    class="px-3 py-1 bg-red-600 text-white rounded"
+                                                    onclick="return confirm('Suspend {{ officer.username }}?')">
+                                                Suspend
+                                            </button>
+                                        {% else %}
+                                            <button type="submit"
+                                                    class="px-3 py-1 bg-green-600 text-white rounded"
+                                                    onclick="return confirm('Activate {{ officer.username }}?')">
+                                                Activate
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                    {% endif %}
+
+                                </td>
+                            </tr>
+                            {% comment %} {% endif %} {% endcomment %}
+                            {% endif %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="p-4 text-center text-gray-500">
+                                    No field_staff found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <!-- GD MUNSHI TAB -->
+            <div x-show="activeTab === 'gd'" style="display:none">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">GD Munshi</h3>
+                <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left min-w-[900px]">
+                    <thead>
+                        <tr class="bg-gray-200 text-gray-700">
+                            <th class="p-3">Name</th>
+                            <th class="p-3 whitespace-nowrap">Email</th>
+                            <th class="p-3">Phone</th>
+                            <th class="p-3">Gender</th>
+                            <th class="p-3 whitespace-nowrap">DOB</th>
+                            <th class="p-3">Rank</th>
+                            <th class="p-3">Role</th>
+                            <th class="p-3 text-right whitespace-nowrap">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for officer in gd_munsi %}
+                            {% if officer.is_active and officer.role == "gd_munsi" %}
+                            <tr class="border-b hover:bg-gray-100">
+                                <td class="p-3 text-gray-800">{{ officer.first_name }}</td>
+                                <td class="p-3 text-gray-800 whitespace-nowrap">{{ officer.email }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.phone }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.gender }}</td>
+                                <td class="p-3 text-gray-800 whitespace-nowrap">{% if officer.dob %}{{ officer.dob|date:"d-m-Y" }}{% else %}-{% endif %}</td>
+                                <td class="p-3 text-gray-800">{{ officer.rank }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.role }}</td>
+                                <td class="p-3 text-right whitespace-nowrap">
+                                    <a href="{% url 'edit_user' officer.id %}" class="px-3 py-1 bg-yellow-500 text-white rounded">Edit</a>
+                                    {% if officer.id != request.user.id %}
+                                    <form method="POST"
+                                        action="{% url 'toggle_user_status' officer.id %}"
+                                        class="inline">
+                                        {% csrf_token %}
+
+                                        {% if officer.is_active %}
+                                            <button type="submit"
+                                                    class="px-3 py-1 bg-red-600 text-white rounded"
+                                                    onclick="return confirm('Suspend {{ officer.username }}?')">
+                                                Suspend
+                                            </button>
+                                        {% else %}
+                                            <button type="submit"
+                                                    class="px-3 py-1 bg-green-600 text-white rounded"
+                                                    onclick="return confirm('Activate {{ officer.username }}?')">
+                                                Activate
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                    {% endif %}
+
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="p-4 text-center text-gray-500">
+                                    No active gd_munsi found.
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="p-4 text-center text-gray-500">
+                                    No gd_munsi found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <!-- All STAFF TAB -->
+            <div x-show="activeTab === 'all'">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">All Staff</h3>
+                <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left min-w-[900px]">
+                    <thead>
+                        <tr class="bg-gray-200 text-gray-700">
+                            <th class="p-3">Name</th>
+                            <th class="p-3 whitespace-nowrap">Email</th>
+                            <th class="p-3">Phone</th>
+                            <th class="p-3">Gender</th>
+                            <th class="p-3 whitespace-nowrap">DOB</th>
+                            <th class="p-3">Rank</th>
+                            <th class="p-3">Role</th>
+                            <th class="p-3 text-right whitespace-nowrap">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for officer in officers %}
+                            {% if officer.is_active %}
+                            <tr class="border-b hover:bg-gray-50">
+                                {% comment %} <td class="p-3 text-gray-800">{{ officer.first_name }}<div class="inline-flex w-2 h-2 bg-green-500 rounded-full animate-pulse"></div></td> {% endcomment %}
+                                <td class="p-3 text-gray-800">{{ officer.first_name }} {{ officer.last_name }}</td>
+                                <td class="p-3 text-gray-800 whitespace-nowrap">{{ officer.email }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.phone }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.gender }}</td>
+                                <td class="p-3 text-gray-800 whitespace-nowrap">{% if officer.dob %}{{ officer.dob|date:"d-m-Y" }}{% else %}-{% endif %}</td>
+                                <td class="p-3 text-gray-800">{{ officer.rank }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.role }}</td>
+                                <td class="p-3 text-right whitespace-nowrap">
+                                    <a href="{% url 'edit_user' officer.id %}" class="px-3 py-1 bg-yellow-500 text-white rounded">Edit</a>
+                                    {% if officer.id != request.user.id %}
+                                    <form method="POST"
+                                        action="{% url 'toggle_user_status' officer.id %}"
+                                        class="inline">
+                                        {% csrf_token %}
+
+                                        {% if officer.is_active %}
+                                            <button type="submit"
+                                                    class="px-3 py-1 bg-red-600 text-white rounded"
+                                                    onclick="return confirm('Suspend {{ officer.username }}?')">
+                                                Suspend
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>                            
+                            {% endif %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="p-4 text-center text-gray-500">
+                                    No staff found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+            <!-- All Suspended STAFF TAB -->
+            <div x-show="activeTab === 'suspended'" style="display:none">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4">Suspended Staff</h3>
+                <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left min-w-[900px]">
+                    <thead>
+                        <tr class="bg-gray-200 text-gray-700">
+                            <th class="p-3">Name</th>
+                            <th class="p-3 whitespace-nowrap">Email</th>
+                            <th class="p-3">Phone</th>
+                            <th class="p-3">Gender</th>
+                            <th class="p-3 whitespace-nowrap">DOB</th>
+                            <th class="p-3">Rank</th>
+                            <th class="p-3">Role</th>
+                            <th class="p-3 text-right whitespace-nowrap">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for officer in suspended_officers %}
+                            {% if not officer.is_active %}
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="p-3 text-gray-800">{{ officer.first_name }}</td>
+                                <td class="p-3 text-gray-800 whitespace-nowrap">{{ officer.email }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.phone }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.gender }}</td>
+                                <td class="p-3 text-gray-800 whitespace-nowrap">{% if officer.dob %}{{ officer.dob|date:"d-m-Y" }}{% else %}-{% endif %}</td>
+                                <td class="p-3 text-gray-800">{{ officer.rank }}</td>
+                                <td class="p-3 text-gray-800">{{ officer.role }}</td>
+                                <td class="p-3 text-right whitespace-nowrap">
+                                    <a href="{% url 'edit_user' officer.id %}" class="px-3 py-1 bg-yellow-500 text-white rounded">Edit</a>
+                                    {% if officer.id != request.user.id %}
+                                    <form method="POST"
+                                        action="{% url 'toggle_user_status' officer.id %}"
+                                        class="inline">
+                                        {% csrf_token %}
+
+                                        {% if not officer.is_active %}
+                                            <button type="submit"
+                                                    class="px-3 py-1 bg-green-600 text-white rounded"
+                                                    onclick="return confirm('Activate {{ officer.username }}?')">
+                                                Activate
+                                            </button>
+                                        {% endif %}
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>                            
+                            {% endif %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="p-4 text-center text-gray-500">
+                                    No suspended staff found.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+{% endblock %}

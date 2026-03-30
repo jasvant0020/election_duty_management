@@ -1,0 +1,163 @@
+{% extends 'admin_panel/admin_base.html' %}
+{% block page_title %}Manage VVIP{% endblock %}
+
+{% block content %}
+{% include "error_message/error_message.html" %}
+
+<div class="pt-15">
+    <div class="bg-white shadow rounded-2xl p-6 border-t-4 border-indigo-600">
+
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-semibold text-gray-700">VVIP Management</h2>
+
+            <a href="{% url 'add_vvip' %}"
+               class="px-4 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700">
+               + Add VVIP
+            </a>
+        </div>
+
+        <!-- Tabs -->
+        <div x-data="{ tab: 'active' }">
+
+            <div class="border-b mb-4">
+                <button @click="tab='active'"
+                        :class="tab==='active' ? 'border-indigo-500 text-indigo-600' : 'text-gray-500'"
+                        class="px-4 py-2 border-b-2">
+                    Active
+                </button>
+
+                <button @click="tab='suspended'"
+                        :class="tab==='suspended' ? 'border-indigo-500 text-indigo-600' : 'text-gray-500'"
+                        class="px-4 py-2 border-b-2">
+                    Suspended
+                </button>
+            </div>
+
+            <!-- ACTIVE VVIP -->
+            <div x-show="tab==='active'">
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse text-left ">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-700">
+                                <th class="p-3">Name</th>
+                                <th class="p-3">Email</th>
+                                <th class="p-3">Phone</th>
+                                <th class="p-3">Category</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for vvip in active_vvips %}
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="p-3 text-gray-800">{{ vvip.first_name }}</td>
+                                <td class="p-3 text-gray-800">{{ vvip.email }}</td>
+                                <td class="p-3 text-gray-800">{{ vvip.phone }}</td>
+
+                                <td class="p-3 text-gray-800">
+                                    {{ vvip.category.name|default:"-" }}
+                                </td>
+
+                                <td class="p-3 text-gray-800">
+                                    <span class="text-green-600 font-semibold">Active</span>
+                                </td>
+
+                                <td class="p-3 text-right space-x-2">
+                                    <a href="{% url 'edit_vvip' vvip.id %}"
+                                       class="px-3 py-1 bg-yellow-500 text-white rounded">
+                                       Edit
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{% url 'toggle_user_status' vvip.id %}"
+                                          class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                class="px-3 py-1 bg-red-600 text-white rounded"
+                                                onclick="return confirm('Suspend {{ vvip.first_name }}?')">
+                                            Suspend
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="p-4 text-center text-gray-500">
+                                    No active VVIP found
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SUSPENDED VVIP -->
+            <div x-show="tab==='suspended'" style="display:none">
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse text-left">
+                        <thead>
+                            <tr class="bg-gray-200 text-gray-700">
+                                <th class="p-3">Name</th>
+                                <th class="p-3">Email</th>
+                                <th class="p-3">Phone</th>
+                                <th class="p-3">Category</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for vvip in suspended_vvips %}
+                            <tr class="border-b hover:bg-gray-50">
+                                <td class="p-3 text-gray-800">{{ vvip.first_name }}</td>
+                                <td class="p-3 text-gray-800">{{ vvip.email }}</td>
+                                <td class="p-3 text-gray-800">{{ vvip.phone }}</td>
+
+                                <td class="p-3 text-gray-800">
+                                    {{ vvip.category.name|default:"-" }}
+                                </td>
+
+                                <td class="p-3 text-gray-800">
+                                    <span class="text-red-600 font-semibold">Suspended</span>
+                                </td>
+
+                                <td class="p-3 text-right space-x-2">
+                                    <a href="{% url 'edit_vvip' vvip.id %}"
+                                       class="px-3 py-1 bg-yellow-500 text-white rounded">
+                                       Edit
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{% url 'toggle_user_status' vvip.id %}"
+                                          class="inline">
+                                        {% csrf_token %}
+                                        <button type="submit"
+                                                class="px-3 py-1 bg-green-600 text-white rounded"
+                                                onclick="return confirm('Activate {{ vvip.first_name }}?')">
+                                            Activate
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="p-4 text-center text-gray-500">
+                                    No suspended VVIP found
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

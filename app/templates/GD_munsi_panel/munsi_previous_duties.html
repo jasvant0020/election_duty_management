@@ -1,0 +1,215 @@
+{% extends 'GD_munsi_panel/base.html' %}
+{% block page_title %}Previous Duty{% endblock %}
+{% block content %}
+{% include "error_message/error_message.html" %}
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <!-- Header -->
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">Duty History</h2>
+            <p class="text-gray-600">View all completed duty assignments</p>
+        </div>
+
+        <a href="{% url 'munsi_active_duty' %}"
+           class="w-fit px-4 py-2 rounded-lg bg-gray-800 text-white text-sm font-medium hover:bg-gray-900 transition">
+            ← Back to Active
+        </a>
+    </div>
+
+    {% if grouped_duties %}
+    <div class="bg-white shadow-lg rounded-2xl border border-gray-100 overflow-hidden">
+    <div class="overflow-x-auto">
+
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-linear-to-r from-gray-700 to-gray-600">
+                <tr>
+                    <th class="px-4 py-3 sm:px-6 sm:py-5 text-left text-sm font-semibold text-white whitespace-nowrap">VVIP</th>
+                    <th class="px-4 py-3 sm:px-6 sm:py-5 text-left text-sm font-semibold text-white whitespace-nowrap">Category</th>
+                    <th class="px-4 py-3 sm:px-6 sm:py-5 text-left text-sm font-semibold text-white whitespace-nowrap">Total Staff</th>
+                    <th class="px-4 py-3 sm:px-6 sm:py-5 text-left text-sm font-semibold text-white whitespace-nowrap">Assigned Date</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-100 bg-white">
+
+                {% for key, duties in grouped_duties.items %}
+                
+                <!-- Main Row -->
+                <tr onclick="toggleRow('{{ forloop.counter }}')" 
+                    class="cursor-pointer hover:bg-gray-50 transition">
+
+                    <td class="px-4 py-3 sm:px-6 sm:py-5 font-semibold text-gray-900">
+                        {{ duties.0.vvip.get_full_name|default:duties.0.vvip.username|title }}
+                    </td>
+
+                    <td class="px-4 py-3 sm:px-6 sm:py-5">
+                        <span class="px-3 py-1 rounded-full text-xs font-medium bg-gray-200 text-gray-700 whitespace-nowrap">
+                            {{ duties.0.category.name }}
+                        </span>
+                    </td>
+
+                    <td class="px-4 py-3 sm:px-6 sm:py-5 font-medium text-gray-700">
+                        {{ duties|length }}
+                    </td>
+
+                    <td class="px-4 py-3 sm:px-6 sm:py-5 text-sm text-gray-600">
+                        {{ duties.0.assigned_at|date:"d M Y" }}
+                    </td>
+                </tr>
+
+                <!-- Expandable Row -->
+                <tr id="row-{{ forloop.counter }}" class="hidden bg-gray-100">
+                    <td colspan="4" class="px-4 py-4 sm:px-6 sm:py-6">
+
+                        <!-- Duty Details -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border mb-6">
+
+                            <h4 class="text-lg font-semibold text-gray-800 mb-4">
+                                Duty Details
+                            </h4>
+
+                            {% with duty=duties.0 %}
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-6 text-sm text-gray-700">
+
+                                <div>
+                                    <span class="font-semibold text-gray-600">Category:</span><br>
+                                    {{ duty.category.name|default:"No Category" }}
+                                </div>
+
+                                <div>
+                                    <span class="font-semibold text-gray-600">Duty Type:</span><br>
+                                    {{ duty.get_duty_type_display }}
+                                </div>
+
+                                <div>
+                                    <span class="font-semibold text-gray-600">Place:</span><br>
+                                    {{ duty.duty_place|default:"—" }}
+                                </div>
+
+                                <div>
+                                    <span class="font-semibold text-gray-600">Vehicle:</span><br>
+                                    {{ duty.vehicle|default:"—" }}
+                                </div>
+
+                                <div>
+                                    <span class="font-semibold text-gray-600">Start:</span><br>
+                                    {{ duty.start_datetime|date:"d M Y, h:i A"|default:"—" }}
+                                </div>
+
+                                <div>
+                                    <span class="font-semibold text-gray-600">End:</span><br>
+                                    {{ duty.end_datetime|date:"d M Y, h:i A"|default:"—" }}
+                                </div>
+
+                            </div>
+
+                            {% if duty.special_instructions %}
+                            <div class="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
+                                <span class="font-semibold">Special Instructions:</span><br>
+                                {{ duty.special_instructions }}
+                            </div>
+                            {% endif %}
+
+                            <!-- 🔴 ADD THIS SECTION HERE -->
+                            <div class="mt-6 bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-gray-800">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                                    <div>
+                                        <span class="font-semibold text-gray-600">End Reason:</span><br>
+                                        {{ duty.end_reason|default:"Not Provided" }}
+                                    </div>
+
+                                    <div>
+                                        <span class="font-semibold text-gray-600">Ended By:</span><br>
+                                        {% if duty.ended_by %}
+                                            {{ duty.ended_by.get_full_name|default:duty.ended_by.username|title }}
+                                        {% else %}
+                                            System / Not Recorded
+                                        {% endif %}
+
+                                    </div>
+
+                                    <div>
+                                        <span class="font-semibold text-gray-600">Ended At:</span><br>
+                                        {{ duty.ended_at|date:"d M Y, h:i A"|default:"—" }}
+                                    </div>
+
+                                </div>
+                            </div>
+                            <!-- 🔴 END HERE -->
+
+
+                            {% endwith %}
+
+                        </div>
+
+
+                        <!-- Assigned Staff Section -->
+                        <div class="flex items-center justify-between mb-6">
+                            <h4 class="text-lg font-semibold text-gray-800">
+                                Assigned Staff ({{ duties|length }})
+                            </h4>
+
+                            <span class="px-4 py-2 rounded-xl bg-gray-200 text-gray-700 text-sm font-semibold">
+                                Completed
+                            </span>
+                        </div>
+
+
+                        <div class="space-y-4">
+                            {% for duty in duties %}
+                            <div class="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border">
+
+                                <div class="flex items-center">
+                                    <div class="h-10 w-10 rounded-full bg-linear-to-br from-gray-400 to-gray-600 flex items-center justify-center text-white font-bold text-sm mr-3">
+                                        {{ duty.field_staff.get_full_name|default:duty.field_staff.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold text-gray-900">
+                                            {{ duty.field_staff.get_full_name|default:duty.field_staff.username|title }}
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            {{ duty.field_staff.rank|default:"No Rank" }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <span class="px-4 py-2 rounded-lg bg-green-100 text-green-700 text-sm font-medium">
+                                    Completed
+                                </span>
+
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+    </div>
+    {% else %}
+
+    <div class="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-10 text-center">
+        <h3 class="text-xl font-bold text-gray-900 mb-2">No Previous Duties</h3>
+        <p class="text-gray-600">There are currently no completed assignments.</p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+function toggleRow(id) {
+    const row = document.getElementById("row-" + id);
+    row.classList.toggle("hidden");
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'admin_panel/admin_base.html' %}
+{% block page_title %}Add Security Category{% endblock %}
+{% block content %}
+{% include "error_message/error_message.html" %}
+<div class='pt-10'>
+<div class="bg-white shadow rounded-2xl p-6 max-w-xl border-t-4 border-indigo-600">
+    <form method="POST">
+        {% csrf_token %}
+        
+        <label class="font-semibold text-gray-700">Categories</label>
+        <select id="category-select" name="category_name"
+                class="w-full text-gray-800 border border-gray-300 rounded-md p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            {% for c in category %}
+            <option value="{{ c.category }}" class="py-3 px-4 font-medium text-gray-800">{{ c.category }}</option>
+            {% endfor %}
+        </select>
+
+        <input type="text" id="custom-category" name="custom_category" placeholder="Enter custom category name"
+            style="display:none;"
+            class="w-full text-gray-800 p-2 mb-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+
+        <!-- Total Personnel -->
+        <div class="mb-6 p-4 bg-blue-50 rounded-xl border border-blue-200">
+                <label for="total_personnel" class="block mb-1 text-sm font-medium uppercase text-blue-700">Total Personnel (Auto-Calculated)</label>
+                <input type="text" id="total_personnel" name="total_personnel" value="0" readonly
+                    class="w-full text-4xl font-extrabold text-blue-800 bg-transparent p-1 cursor-default select-none border-none focus:outline-none">
+        </div>
+
+        <!-- Personnel by Rank -->
+        <h2 class="text-xl font-semibold text-gray-700 mb-2">Personnel by Rank</h2>
+        {% for rank in police_rank %}
+            <label class="block mb-1 text-gray-800"><input type="checkbox" class="toggle-rank" data-rank="{{ rank.police_rank }}"> {{ rank.police_rank }}</label>
+            <input type="number" name="rank_{{ rank.police_rank }}" style="display:none;"
+                class="rank-input w-full text-gray-800 p-2 mb-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 valid:border-green-500">
+        {% endfor %}
+
+        <!-- Submit Button -->
+        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">Save Category</button>
+    </form>
+</div>
+</div>
+<script>
+
+// script to show checkbox for rank selection
+document.querySelectorAll('.toggle-rank').forEach(cb => {
+    cb.addEventListener('change', function() {
+        const input = document.querySelector(`input[name="rank_${this.dataset.rank}"]`);
+        
+        if (this.checked) {
+            input.style.display = 'block';
+            input.focus();
+            // Set value to 1 if empty, to ensure it contributes to total if checked
+            if (!input.value || parseInt(input.value) === 0) {
+                input.value = 1; 
+            }
+        } else {
+            input.style.display = 'none';
+            input.value = ''; // Clear value on uncheck
+        }
+        updateTotal();
+    });
+});
+//script to show calculated value in 'Total Personnel'  from rank inputs
+    const rankInputs = document.querySelectorAll('.rank-input');
+    const totalInput = document.getElementById('total_personnel');
+
+    // Function to calculate sum
+    function updateTotal() {
+        let sum = 0;
+        rankInputs.forEach(input => {
+            sum += parseInt(input.value) || 0;
+        });
+        totalInput.value = sum;
+    }
+
+    // Listen for changes on each rank input
+    rankInputs.forEach(input => {
+        input.addEventListener('input', updateTotal);
+    });
+
+    // Initialize total on page load
+    updateTotal();
+
+
+//script when choose 'other' option from 'Categories' dropdown
+    document.addEventListener('DOMContentLoaded', function () {
+        const categorySelect = document.getElementById('category-select');
+        const customInput = document.getElementById('custom-category');
+
+        categorySelect.addEventListener('change', function () {
+            if (this.value === 'other') {
+                customInput.style.display = 'block';
+            } else {
+                customInput.style.display = 'none';
+                customInput.value = ''; // clear custom input if not needed
+            }
+        });
+    });
+
+
+
+// Ensure at least one rank input is filled before submitting
+    document.querySelector("form").addEventListener("submit", function (e) {
+        let valid = false;
+
+        document.querySelectorAll('.toggle-rank').forEach(cb => {
+            if (cb.checked) {
+                const input = document.querySelector(`input[name="rank_${this.dataset.rank}"]`);
+                if (input.value && parseInt(input.value) > 0) {
+                    valid = true;
+                }
+            }
+        });
+
+        if (!valid) {
+            e.preventDefault();
+            alert("Please fill at least one field");
+        }
+    });
+
+</script>
+{% endblock %}

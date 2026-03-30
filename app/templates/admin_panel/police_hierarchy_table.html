@@ -1,0 +1,44 @@
+{% extends 'admin_panel/admin_base.html' %}
+{% block page_title %}Police Hierarchy Overview{% endblock %}
+{% block content %}
+{% include "error_message/error_message.html" %}
+<!-- Police Hierarchy Table -->
+<div class="bg-white shadow border-t-4 rounded-2xl p-6 border-indigo-600">
+
+    <table class="min-w-full border-collapse">
+        <thead class="bg-blue-700 text-white">
+            <tr>
+                <th class="text-left py-3 px-4 rounded-tl-lg rounded-bl-lg">Rank</th>
+                <th class="text-left py-3 px-4">Personnel Count</th>
+                <th class="text-left py-3 px-4 rounded-tr-lg rounded-br-lg">Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for r in rank_status %}
+            <tr class="border-b hover:bg-gray-50 transition">
+                <td class="py-3 px-4 font-semibold text-gray-600">{{ r.rank }}</td>
+                <td class="py-3 px-4 text-gray-600">{{ r.count }}</td>
+                <td class="py-3 px-4">
+                    {% if r.badge_color == 'green' %}
+                        <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">{{ r.status }}</span>
+                    {% elif r.badge_color == 'yellow' %}
+                        <span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">{{ r.status }}</span>
+                    {% elif r.badge_color == 'red' %}
+                        <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs">{{ r.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="text-center text-gray-500 p-4">No data available</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+    </table>
+
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,1072 @@
+{% extends 'GD_munsi_panel/base.html' %}
+{% block page_title %}Active Duty{% endblock %}
+{% block content %}
+{% include "error_message/error_message.html" %}
+
+<style>
+  .zone-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    font-family: 'Arial', sans-serif;
+  }
+  .zone-table th, .zone-table td {
+    border: 1px solid #000;
+    padding: 3px 5px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .zone-table th {
+    background-color: #f0f0f0;
+    font-weight: bold;
+  }
+  .zone-table .header-title {
+    font-size: 13px;
+    font-weight: bold;
+    background-color: #fff;
+    padding: 6px;
+  }
+  .zone-table .rotated-cell {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: bold;
+    color: #c00;
+    min-width: 28px;
+  }
+  .zone-table .rotated-cell-blue {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: bold;
+    color: #00c;
+    min-width: 28px;
+  }
+  .editable {
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: center;
+    font-size: 11px;
+    font-family: inherit;
+  }
+  .editable:focus {
+    outline: 1px solid #3b82f6;
+    background: #eff6ff;
+  }
+  .section-header {
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    margin: 12px 0 4px 0;
+    color: #000;
+  }
+  .section-header span.block-name {
+    color: #0000cc;
+    text-decoration: underline;
+  }
+  .section-header span.gp-count {
+    color: #cc0000;
+  }
+  .collapse-header {
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    margin-bottom: 8px;
+  }
+  .action-btn {
+    padding: 6px 14px;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+    border: none;
+    color: #fff;
+  }
+  .btn-edit { background: #f59e0b; }
+  .btn-pdf  { background: #2563eb; }
+  .zone-table td.gp-list {
+    text-align: left;
+    padding: 3px 6px;
+    line-height: 1.5;
+  }
+  .zone-table td.thana-cell {
+    font-weight: bold;
+  }
+  .zone-table td.thana-highlight-red { color: #cc0000; font-weight: bold; }
+  .zone-table td.thana-highlight-blue { color: #0000cc; font-weight: bold; }
+</style>
+
+<div class="text-gray-700 max-w-7xl mx-auto p-4">
+
+  <!-- =================== SUPER ZONE 1 =================== -->
+  <div onclick="toggleDoc('sheet1')" class="collapse-header">
+    <div>
+      <h2 class="text-base font-bold">सुपर जोन-1 (ब्लाक बागपत) — थाना क्षेत्र: बागपत, सि0अहीर, बिनौली, बड़ौत</h2>
+      <p class="text-xs text-gray-500">कुल ग्राम पंचायत: 44</p>
+    </div>
+    <span class="text-blue-600 font-semibold text-sm">View ↓</span>
+  </div>
+
+  <div id="doc-sheet1" class="hidden bg-white p-3 rounded shadow mb-6">
+    <div class="flex justify-end gap-2 mb-3">
+      <button onclick="enableEdit('sheet1')" class="action-btn btn-edit">Edit</button>
+      <button onclick="downloadPDF('sheet1')" class="action-btn btn-pdf">Download PDF</button>
+    </div>
+
+    <div id="pdf-content-sheet1" class="overflow-x-auto">
+      <p class="section-header">
+        सुपर जोन-1 <span class="block-name">ब्लाक बागपत</span> (थाना क्षेत्र–बागपत, सि0अहीर, बिनौली, बड़ौत)
+        <span class="gp-count">कुल ग्राम पंचायत–44</span>
+      </p>
+
+      <table class="zone-table">
+        <!-- Column Headers -->
+        <thead>
+          <tr>
+            <th rowspan="2" style="min-width:36px;">सुपर जोन</th>
+            <th rowspan="2" style="min-width:36px;">जोन</th>
+            <th rowspan="2">जोनल अधिकारी</th>
+            <th rowspan="2">मुख्यालय</th>
+            <th rowspan="2" style="min-width:36px;">सेक्टर</th>
+            <th rowspan="2">सेक्टर पुलिस अधिकारी का नाम</th>
+            <th rowspan="2">मुख्यालय</th>
+            <th rowspan="2" style="min-width:260px;">सेक्टर में लगने वाले ग्राम पंचायत का नाम</th>
+            <th rowspan="2">थाना</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- ZONE 1 — Inspector 1 — 7 sectors -->
+          <!-- Sector 1 -->
+          <tr>
+            <td rowspan="14" class="rotated-cell">सुपर जोनल अधिकारी क्षेत्राधिकारी-1</td>
+            <td rowspan="7"><strong>1</strong></td>
+            <td rowspan="7"><input value="निरीक्षक-1" class="editable"></td>
+            <td rowspan="7"><input value="धनौरा सिल्वर नगर" class="editable"></td>
+            <td><strong>1</strong></td>
+            <td><input value="उ.नि.-1" class="editable"></td>
+            <td><input value="सूझरा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="2">15-सूझरा, 30-क्यामपुर, 14-ठोवरा-सादुल्लापुर, 36-अहमदपुर गठीना</textarea></td>
+            <td>बागपत</td>
+          </tr>
+          <!-- Sector 2 -->
+          <tr>
+            <td><strong>2</strong></td>
+            <td><input value="उ.नि.-2" class="editable"></td>
+            <td><input value="सरूरपुर कलाँ" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">35-सरूरपुर कलाँ, 39-फैजुल्लापुर, 33 नैथला</textarea></td>
+            <td>बागपत</td>
+          </tr>
+          <!-- Sector 3 -->
+          <tr>
+            <td><strong>3</strong></td>
+            <td><input value="उ.नि.-3" class="editable"></td>
+            <td><input value="टवाँडी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">12-टवाँडी, 13-शिकोहपुर, 22-खेडकी</textarea></td>
+            <td class="thana-highlight-red">बड़ौत</td>
+          </tr>
+          <!-- Sector 4 -->
+          <tr>
+            <td><strong>4</strong></td>
+            <td><input value="उ.नि.-4" class="editable"></td>
+            <td><input value="धनौरा सिल्वरनगर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">42-धनौरा सिल्वरनगर, 27-फतेहपुर पुढ़ी</textarea></td>
+            <td>बिनौली</td>
+          </tr>
+          <!-- Sector 5 -->
+          <tr>
+            <td><strong>5</strong></td>
+            <td><input value="उ.नि.-5" class="editable"></td>
+            <td><input value="बुढ़ेडा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">44-दौझा, 16-घालीखेडा, 25-बुढ़ेडा</textarea></td>
+            <td class="thana-highlight-blue">बिनौली</td>
+          </tr>
+          <!-- Sector 6 -->
+          <tr>
+            <td><strong>6</strong></td>
+            <td><input value="उ.नि.-6" class="editable"></td>
+            <td><input value="ग्यासरी उर्फ गांधी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="2">5-ग्यासरी उर्फ गांधी, 23-पुही ब्राह्मानन, 41-निबाली, 11-अहमदशाहपुर पदबा</textarea></td>
+            <td>बागपत</td>
+          </tr>
+          <!-- Sector 7 -->
+          <tr>
+            <td><strong>7</strong></td>
+            <td><input value="उ.नि.-7" class="editable"></td>
+            <td><input value="जाफराबाद नंगला" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="2">37-बिचपडी कानौली, 10-जाफराबाद नंगला, 20-कर्मअलीपुर गाढी, 17-चौपडा महेशपुर</textarea></td>
+            <td class="thana-highlight-blue">सि0अहीर</td>
+          </tr>
+
+          <!-- ZONE 2 — Inspector 2 — 7 sectors -->
+          <!-- Sector 8 -->
+          <tr>
+            <td rowspan="7"><strong>2</strong></td>
+            <td rowspan="7"><input value="निरीक्षक-2" class="editable"></td>
+            <td rowspan="7"><input value="बागपत" class="editable"></td>
+            <td><strong>8</strong></td>
+            <td><input value="उ.नि.-8" class="editable"></td>
+            <td><input value="नौरीजापुर गुर्जर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">24-नौरीजापुर गुर्जर 2-लधवाडी, 32-सन्तोषपुर, 26-बाघू</textarea></td>
+            <td>बागपत</td>
+          </tr>
+          <!-- Sector 9 -->
+          <tr>
+            <td><strong>9</strong></td>
+            <td><input value="उ.नि.-9" class="editable"></td>
+            <td><input value="निवाडा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">7-निवाडा, 38-गौरीपुर जवाहरनगर</textarea></td>
+            <td>बागपत</td>
+          </tr>
+          <!-- Sector 10 -->
+          <tr>
+            <td><strong>10</strong></td>
+            <td><input value="उ.नि.-10" class="editable"></td>
+            <td><input value="सिसाना" class="editable" style="color:#cc0000;"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">4-सिसाना, 19-पाली, 28-हमीदाबाद उर्फ न्यागाँव</textarea></td>
+            <td>बागपत</td>
+          </tr>
+          <!-- Sector 11 -->
+          <tr>
+            <td><strong>11</strong></td>
+            <td><input value="उ.नि.-11" class="editable"></td>
+            <td><input value="मीतली" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">8-मीतली, 31-बली जवाहरपुर मेवला, 6-गौरीपुर</textarea></td>
+            <td>बागपत</td>
+          </tr>
+          <!-- Sector 12 -->
+          <tr>
+            <td><strong>12</strong></td>
+            <td><input value="उ.नि.-12" class="editable"></td>
+            <td><input value="पावला बेगमाबाद" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">9-पावला बेगमाबाद, 40-चौहल्दा, 1-अखेड, 34-सुरजपुर महनवा</textarea></td>
+            <td>बागपत</td>
+          </tr>
+          <!-- Sector 13 -->
+          <tr>
+            <td><strong>13</strong></td>
+            <td><input value="उ.नि.-13" class="editable"></td>
+            <td><input value="सुल्तानपुर हटाना" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">43-सुल्तानपुर हटाना, 18-बिहारीपुर, 21-फैजपुर निनाना</textarea></td>
+            <td>बागपत</td>
+          </tr>
+          <!-- Sector 14 -->
+          <tr>
+            <td><strong>14</strong></td>
+            <td><input value="उ.नि.-14" class="editable"></td>
+            <td><input value="खेडा इस्लामपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">3-राजपुर खामपुर, 29-खेडा इस्लामपुर</textarea></td>
+            <td class="thana-highlight-red">बड़ौत</td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- =================== SUPER ZONE 2 =================== -->
+  <div onclick="toggleDoc('sheet2')" class="collapse-header">
+    <div>
+      <h2 class="text-base font-bold">सुपर जोन-2 (ब्लाक खेकड़ा) — थाना क्षेत्र: बागपत, खेकड़ा, चांदीनगर</h2>
+      <p class="text-xs text-gray-500">कुल ग्राम पंचायत: 36</p>
+    </div>
+    <span class="text-blue-600 font-semibold text-sm">View ↓</span>
+  </div>
+
+  <div id="doc-sheet2" class="hidden bg-white p-3 rounded shadow mb-6">
+    <div class="flex justify-end gap-2 mb-3">
+      <button onclick="enableEdit('sheet2')" class="action-btn btn-edit">Edit</button>
+      <button onclick="downloadPDF('sheet2')" class="action-btn btn-pdf">Download PDF</button>
+    </div>
+
+    <div id="pdf-content-sheet2" class="overflow-x-auto">
+      <p class="section-header">
+        सुपर जोन-2 <span class="block-name">ब्लाक खेकड़ा</span> (थाना क्षेत्र: बागपत, खेकड़ा, चांदीनगर)
+        <span class="gp-count">कुल ग्राम पंचायत–36</span>
+      </p>
+
+      <table class="zone-table">
+        <thead>
+          <tr>
+            <th>सुपर जोन</th>
+            <th>जोन</th>
+            <th>जोनल अधिकारी</th>
+            <th>मुख्यालय</th>
+            <th>सेक्टर</th>
+            <th>सेक्टर पुलिस अधिकारी का नाम</th>
+            <th>मुख्यालय</th>
+            <th style="min-width:280px;">सेक्टर में लगने वाले ग्राम पंचायत का नाम</th>
+            <th>थाना</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <!-- ZONE 3 — Inspector 3 — Sectors 15–22 -->
+          <!-- Sector 15 -->
+          <tr>
+            <td rowspan="12" class="rotated-cell-blue">सुपर जोनल अधिकारी क्षेत्राधिकारी-2</td>
+            <td rowspan="8"><strong>3</strong></td>
+            <td rowspan="8"><input value="निरीक्षक-3" class="editable"></td>
+            <td rowspan="8"><input value="ग्राम सांकरौद" class="editable"></td>
+            <td><strong>1</strong></td>
+            <td><input value="उ.नि.-15" class="editable"></td>
+            <td><input value="काठा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">1-काठा</textarea></td>
+            <td class="thana-highlight-red">बागपत</td>
+          </tr>
+          <!-- Sector 16 -->
+          <tr>
+            <td><strong>2</strong></td>
+            <td><input value="उ.नि.-16" class="editable"></td>
+            <td><input value="सुन्हैडा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">2-सुन्हैडा, 3-हरचन्दपुर, 4-आनन्दपुर उर्फ बन्दपुर</textarea></td>
+            <td>बागपत</td>
+          </tr>
+          <!-- Sector 17 -->
+          <tr>
+            <td><strong>3</strong></td>
+            <td><input value="उ.नि.-17" class="editable"></td>
+            <td><input value="सांकरौद" class="editable" style="color:#cc0000;"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">16-सांकरौद, 21-नवीकला</textarea></td>
+            <td class="thana-highlight-blue">खेकड़ा / बागपत</td>
+          </tr>
+          <!-- Sector 18 -->
+          <tr>
+            <td><strong>4</strong></td>
+            <td><input value="उ.नि.-18" class="editable"></td>
+            <td><input value="हरसानपुर मसूरी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="2">17-सुभानपुर, 18-नूरपुर मुजविता, 19-हसनपुर मसूरी, 20-डुंडाहेडा</textarea></td>
+            <td>खेकड़ा</td>
+          </tr>
+          <!-- Sector 19 -->
+          <tr>
+            <td><strong>5</strong></td>
+            <td><input value="उ.नि.-19" class="editable"></td>
+            <td><input value="बडागाँव" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">30-बडागाँव, 34-मुबारिकपुर, 35-नौरीजापुर एम्मा</textarea></td>
+            <td>खेकड़ा</td>
+          </tr>
+          <!-- Sector 20 -->
+          <tr>
+            <td><strong>6</strong></td>
+            <td><input value="उ.नि.-20" class="editable"></td>
+            <td><input value="बसी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">31-बसी, 33-सैदपुर कलाँ, 36-महरमपुर</textarea></td>
+            <td>खेकड़ा</td>
+          </tr>
+          <!-- Sector 21 -->
+          <tr>
+            <td><strong>7</strong></td>
+            <td><input value="उ.नि.-21" class="editable"></td>
+            <td><input value="फिरोजपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">22-फिरोजपुर, 23-फखरपुर, 24-नगलाबडी, 25-अहमदनगर</textarea></td>
+            <td>खेकड़ा</td>
+          </tr>
+          <!-- Sector 22 -->
+          <tr>
+            <td><strong>8</strong></td>
+            <td><input value="उ.नि.-22" class="editable"></td>
+            <td><input value="घिटौरा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">26-गोठरा, 27-घिटौरा</textarea></td>
+            <td>खेकड़ा</td>
+          </tr>
+
+          <!-- ZONE 4 — Inspector 4 — Sectors 23–26 -->
+          <!-- Sector 23 -->
+          <tr>
+            <td rowspan="4"><strong>4</strong></td>
+            <td rowspan="4"><input value="निरीक्षक-4" class="editable"></td>
+            <td rowspan="4"><input value="ग्राम फुलैरा" class="editable"></td>
+            <td><strong>9</strong></td>
+            <td><input value="उ.नि.-23" class="editable"></td>
+            <td><input value="फुलेरा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="2">6-फुलेरा, 10-शरफाबाद, 7-भगौत, 8-पूरनपुर नवादा, 11-गढी कर्लजरी</textarea></td>
+            <td class="thana-highlight-blue">चांदीनगर</td>
+          </tr>
+          <!-- Sector 24 -->
+          <tr>
+            <td><strong>10</strong></td>
+            <td><input value="उ.नि.-24" class="editable"></td>
+            <td><input value="ललियाना" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">12-ललियाना, 13-मंसूरपुर, 32-खेला</textarea></td>
+            <td>चांदीनगर</td>
+          </tr>
+          <!-- Sector 25 -->
+          <tr>
+            <td><strong>11</strong></td>
+            <td><input value="उ.नि.-25" class="editable"></td>
+            <td><input value="गौना सहवानपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">14-लहचौड़ा, 15-गौना सहवानपुर, 9-सिंगौलीतगा</textarea></td>
+            <td>चांदीनगर</td>
+          </tr>
+          <!-- Sector 26 -->
+          <tr>
+            <td><strong>12</strong></td>
+            <td><input value="उ.नि.-26" class="editable"></td>
+            <td><input value="डगरपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">5-मैंडापुर, 28-डगरपुर, 29-विनयपुर</textarea></td>
+            <td class="thana-highlight-blue">चांदीनगर / खेकड़ा</td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- =================== SUPER ZONE 3 =================== -->
+  <div onclick="toggleDoc('sheet3')" class="collapse-header">
+    <div>
+      <h2 class="text-base font-bold">सुपर जोन-3 (ब्लाक पिलाना) — थाना क्षेत्र: सि.अहीर, बालैनी, चांदीनगर, खेकडा</h2>
+      <p class="text-xs text-gray-500">कुल ग्राम पंचायत: 41</p>
+    </div>
+    <span class="text-blue-600 font-semibold text-sm">View ↓</span>
+  </div>
+ 
+  <div id="doc-sheet3" class="hidden bg-white p-3 rounded shadow mb-6">
+    <div class="flex justify-end gap-2 mb-3">
+      <button onclick="enableEdit('sheet3')" class="action-btn btn-edit">Edit</button>
+      <button onclick="downloadPDF('sheet3')" class="action-btn btn-pdf">Download PDF</button>
+    </div>
+    <div id="pdf-content-sheet3" class="overflow-x-auto">
+      <p class="section-header">
+        सुपर जोन-3 <span class="block-name">ब्लाक पिलाना</span>
+        (थाना क्षेत्र–सि.अहीर, बालैनी, चांदीनगर, खेकडा)
+        <span class="gp-count">कुल ग्राम पंचायत–41</span>
+      </p>
+      <table class="zone-table">
+        <thead>
+          <tr>
+            <th>सुपर जोन</th>
+            <th>जोन</th>
+            <th>जोनल अधिकारी</th>
+            <th>मुख्यालय</th>
+            <th>सेक्टर</th>
+            <th>सेक्टर पुलिस अधिकारी का नाम</th>
+            <th>मुख्यालय</th>
+            <th style="min-width:300px;">सेक्टर में लगने वाले ग्राम पंचायत का नाम</th>
+            <th>थाना</th>
+          </tr>
+        </thead>
+        <tbody>
+ 
+          <!-- ZONE 5 — Nirikshak-5 — Sectors 1–8 -->
+          <tr>
+            <td rowspan="14" class="rotated-cell">सुपर जोनल अधिकारी क्षेत्राधिकारी-3</td>
+            <td rowspan="8"><strong>5</strong></td>
+            <td rowspan="8"><input value="निरीक्षक-5" class="editable"></td>
+            <td rowspan="8"><input value="हिसावदा" class="editable"></td>
+            <td><strong>1</strong></td>
+            <td><input value="उ.नि.-27" class="editable"></td>
+            <td><input value="डौला" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">34-डौला, 16-गौसपुर</textarea></td>
+            <td>सि0अहीर</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><input value="उ.नि.-28" class="editable"></td>
+            <td><input value="बिलौचपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">22-बिलौचपुर, 39-फतेहपुर, 15-बासौद</textarea></td>
+            <td>सि0अहीर</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><input value="उ.नि.-29" class="editable"></td>
+            <td><input value="हिसावदा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">1-हिसावदा, 4-खिन्दौडा</textarea></td>
+            <td>सि0अहीर</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><input value="उ.नि.-30" class="editable"></td>
+            <td><input value="लुहारा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">19-रामनगर, 37-तिलपनी, 17-बरसिया, 33-लुहारा</textarea></td>
+            <td>सि0अहीर</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td><input value="उ.नि.-31" class="editable"></td>
+            <td><input value="बुढसैनी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">31-बुढसैनी, 35-मवैखुद, 2-मतानतनगर, 18-पुरामहादेव</textarea></td>
+            <td>बालैनी</td>
+          </tr>
+          <tr>
+            <td><strong>6</strong></td>
+            <td><input value="उ.नि.-32" class="editable"></td>
+            <td><input value="सि0अहीर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">24-सैढभर, 20-सि0अहीर</textarea></td>
+            <td>सि0अहीर</td>
+          </tr>
+          <tr>
+            <td><strong>7</strong></td>
+            <td><input value="उ.नि.-33" class="editable"></td>
+            <td><input value="अमीपुर बालैनी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">30-अमीपुर बालैनी, 7-हरियाखेडा, 40-तिशोक्ता उर्फ नवादा</textarea></td>
+            <td>बालैनी</td>
+          </tr>
+          <tr>
+            <td><strong>8</strong></td>
+            <td><input value="उ.नि.-34" class="editable"></td>
+            <td><input value="डौलचा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">38-बाखरपुर बालैनी, 3-हबीबपुर नंगला, 8-डौलचा</textarea></td>
+            <td>बालैनी</td>
+          </tr>
+ 
+          <!-- ZONE 6 — Nirikshak-6 — Sectors 9–14 -->
+          <tr>
+            <td rowspan="6"><strong>6</strong></td>
+            <td rowspan="6"><input value="निरीक्षक-6" class="editable"></td>
+            <td rowspan="6"><input value="ढिकौली" class="editable"></td>
+            <td><strong>9</strong></td>
+            <td><input value="उ.नि.-35" class="editable"></td>
+            <td><input value="पिलाना" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">25-पिलाना, 9-मुकन्दपुर औगटी, 13-सांकलपुही</textarea></td>
+            <td class="thana-blue">सि0अहीर/बालैनी/चांदीनगर</td>
+          </tr>
+          <tr>
+            <td><strong>10</strong></td>
+            <td><input value="उ.नि.-36" class="editable"></td>
+            <td><input value="रोशनगढ" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">14-पुठड, 36-रोशनगढ, 32-दौलतपुर</textarea></td>
+            <td>बालैनी</td>
+          </tr>
+          <tr>
+            <td><strong>11</strong></td>
+            <td><input value="उ.नि.-37" class="editable"></td>
+            <td><input value="खट्टा प्रहलादपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="2">26-खट्टा प्रहलादपुर, 41-अब्दुलपुर मेवला, 12-सलावतपुर खेडी, 11-बसा टीकरी</textarea></td>
+            <td class="thana-blue">चांदीनगर/खेकडा</td>
+          </tr>
+          <tr>
+            <td><strong>12</strong></td>
+            <td><input value="उ.नि.-38" class="editable"></td>
+            <td><input value="ढिकौली" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">21-ढिकौली</textarea></td>
+            <td>चांदीनगर</td>
+          </tr>
+          <tr>
+            <td><strong>13</strong></td>
+            <td><input value="उ.नि.-39" class="editable"></td>
+            <td><input value="पांची" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">23-सिखैडा-पटौली, 28-पांची-खासपुर</textarea></td>
+            <td>चांदीनगर</td>
+          </tr>
+          <tr>
+            <td><strong>14</strong></td>
+            <td><input value="उ.नि.-40" class="editable"></td>
+            <td><input value="मुकारी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="2">27-मुकारी, 29-लतीफपुर-दत्तनगर, 6-घटौली, 10-कहरका-हरसिया, 5-चमरावल</textarea></td>
+            <td class="thana-blue">बालैनी/चांदीनगर</td>
+          </tr>
+ 
+        </tbody>
+      </table>
+    </div>
+  </div>
+ 
+ 
+  <!-- =================== SUPER ZONE 4 =================== -->
+  <div onclick="toggleDoc('sheet4')" class="collapse-header">
+    <div>
+      <h2 class="text-base font-bold">सुपर जोन-4 (ब्लाक बड़ौत) — थाना क्षेत्र: बड़ौत, रमाला, छपरौली, बिनौली</h2>
+      <p class="text-xs text-gray-500">कुल ग्राम पंचायत: 44</p>
+    </div>
+    <span class="text-blue-600 font-semibold text-sm">View ↓</span>
+  </div>
+ 
+  <div id="doc-sheet4" class="hidden bg-white p-3 rounded shadow mb-6">
+    <div class="flex justify-end gap-2 mb-3">
+      <button onclick="enableEdit('sheet4')" class="action-btn btn-edit">Edit</button>
+      <button onclick="downloadPDF('sheet4')" class="action-btn btn-pdf">Download PDF</button>
+    </div>
+    <div id="pdf-content-sheet4" class="overflow-x-auto">
+      <p class="section-header">
+        सुपर जोन-4 <span class="block-name">ब्लाक बड़ौत</span>
+        (थाना क्षेत्र–बड़ौत, रमाला, छपरौली, बिनौली)
+        <span class="gp-count">कुल ग्राम पंचायत–44</span>
+      </p>
+      <table class="zone-table">
+        <thead>
+          <tr>
+            <th>सुपर जोन</th>
+            <th>जोन</th>
+            <th>जोनल अधिकारी</th>
+            <th>मुख्यालय</th>
+            <th>सेक्टर</th>
+            <th>सेक्टर पुलिस अधिकारी का नाम</th>
+            <th>मुख्यालय</th>
+            <th style="min-width:300px;">सेक्टर में लगने वाले ग्राम पंचायत का नाम</th>
+            <th>थाना</th>
+          </tr>
+        </thead>
+        <tbody>
+ 
+          <!-- ZONE 7 — Nirikshak-7 — Sectors 1–10 -->
+          <tr>
+            <td rowspan="16" class="rotated-cell">सुपर जोनल अधिकारी क्षेत्राधिकारी-4</td>
+            <td rowspan="10"><strong>7</strong></td>
+            <td rowspan="10"><input value="निरीक्षक-7" class="editable"></td>
+            <td rowspan="10"><input value="बड़ौत" class="editable"></td>
+            <td><strong>1</strong></td>
+            <td><input value="उ.नि.-41" class="editable"></td>
+            <td><input value="मलकपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">6-मलकपुर, 9-महावतपुर, 34-लोयन</textarea></td>
+            <td>बड़ौत</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><input value="उ.नि.-42" class="editable"></td>
+            <td><input value="बरवाला" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">35-बरवाला, 36-रिस्तमपुर, 40-बावली</textarea></td>
+            <td class="thana-blue">रमाला/बड़ौत</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><input value="उ.नि.-43" class="editable"></td>
+            <td><input value="कासिमपुर खेडी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">2-हसनपुर जिवानी, 37-कासिमपुर खेडी, 38-बराल, 39-किशनपुर</textarea></td>
+            <td>रमाला</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><input value="उ.नि.-44" class="editable"></td>
+            <td><input value="मुकर्रबपुर कंडेरा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">10-मुकर्रबपुर कंडेरा, 13-गंगाखेडी, 14-जिवाना, 15-छछरपुर</textarea></td>
+            <td>रमाला</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td><input value="उ.नि.-45" class="editable"></td>
+            <td><input value="सादिकपुर सिनौली" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">1-सादिकपुर सिनौली, 3-शबगा</textarea></td>
+            <td>छपरौली</td>
+          </tr>
+          <tr>
+            <td><strong>6</strong></td>
+            <td><input value="उ.नि.-46" class="editable"></td>
+            <td><input value="जागौस" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">31-जागौस, 33-ओढापुर</textarea></td>
+            <td>छपरौली</td>
+          </tr>
+          <tr>
+            <td><strong>7</strong></td>
+            <td><input value="उ.नि.-47" class="editable"></td>
+            <td><input value="फतेहपुर चक" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">11-बूढपुर, 41-इस्ला. माजरा, 42-अशराफाबाद थल, 43-फतेहपुर चक</textarea></td>
+            <td>रमाला</td>
+          </tr>
+          <tr>
+            <td><strong>8</strong></td>
+            <td><input value="उ.नि.-48" class="editable"></td>
+            <td><input value="लुहारी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">4-लुहारी</textarea></td>
+            <td>बड़ौत</td>
+          </tr>
+          <tr>
+            <td><strong>9</strong></td>
+            <td><input value="उ.नि.-49" class="editable"></td>
+            <td><input value="कोताना" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">44-कोताना खेडी धान</textarea></td>
+            <td>बड़ौत</td>
+          </tr>
+          <tr>
+            <td><strong>10</strong></td>
+            <td><input value="उ.नि.-50" class="editable"></td>
+            <td><input value="सादतपुर जौनमाना" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">29-ढिकाना, 30-सादतपुर जौनमाना, 32-चौबली बोहला</textarea></td>
+            <td>बड़ौत</td>
+          </tr>
+ 
+          <!-- ZONE 8 — Nirikshak-8 — Sectors 11–16 -->
+          <tr>
+            <td rowspan="6"><strong>8</strong></td>
+            <td rowspan="6"><input value="निरीक्षक-8" class="editable"></td>
+            <td rowspan="6"><input value="बिजरौल" class="editable"></td>
+            <td><strong>11</strong></td>
+            <td><input value="उ.नि.-51" class="editable"></td>
+            <td><input value="बडका" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">22-हिलवाडी, 27-बडका देवीगढ, 28-शाहपुर बडौली</textarea></td>
+            <td>बड़ौत</td>
+          </tr>
+          <tr>
+            <td><strong>12</strong></td>
+            <td><input value="उ.नि.-52" class="editable"></td>
+            <td><input value="ओसिक्का" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">23-औसिक्का, 24-बाम, 25-अलावलपुर, 26-इदरीशपुर</textarea></td>
+            <td>बड़ौत</td>
+          </tr>
+          <tr>
+            <td><strong>13</strong></td>
+            <td><input value="उ.नि.-53" class="editable"></td>
+            <td><input value="वाजिदपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">5-वाजिदपुर, 7-लौहखा</textarea></td>
+            <td>बड़ौत</td>
+          </tr>
+          <tr>
+            <td><strong>14</strong></td>
+            <td><input value="उ.नि.-54" class="editable"></td>
+            <td><input value="बिजरौल" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">16-बिजरौल, 17-जलालपुर, 18-आसिफपुर खडखडी</textarea></td>
+            <td>बड़ौत</td>
+          </tr>
+          <tr>
+            <td><strong>15</strong></td>
+            <td><input value="उ.नि.-55" class="editable"></td>
+            <td><input value="अंगदपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">8-अंगदपुर, 19-जौहडी, 20-आरिफपुर खेडी</textarea></td>
+            <td class="thana-blue">बिनौली/बड़ौत</td>
+          </tr>
+          <tr>
+            <td><strong>16</strong></td>
+            <td><input value="उ.नि.-56" class="editable"></td>
+            <td><input value="गुराना" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">12-बडावद, 21-गुराना</textarea></td>
+            <td class="thana-blue">बिनौली/बड़ौत</td>
+          </tr>
+ 
+        </tbody>
+      </table>
+    </div>
+  </div>
+ 
+ 
+  <!-- =================== SUPER ZONE 5 =================== -->
+  <div onclick="toggleDoc('sheet5')" class="collapse-header">
+    <div>
+      <h2 class="text-base font-bold">सुपर जोन-5 (ब्लाक छपरौली) — थाना क्षेत्र: छपरौली, रमाला</h2>
+      <p class="text-xs text-gray-500">कुल ग्राम पंचायत: 26</p>
+    </div>
+    <span class="text-blue-600 font-semibold text-sm">View ↓</span>
+  </div>
+ 
+  <div id="doc-sheet5" class="hidden bg-white p-3 rounded shadow mb-6">
+    <div class="flex justify-end gap-2 mb-3">
+      <button onclick="enableEdit('sheet5')" class="action-btn btn-edit">Edit</button>
+      <button onclick="downloadPDF('sheet5')" class="action-btn btn-pdf">Download PDF</button>
+    </div>
+    <div id="pdf-content-sheet5" class="overflow-x-auto">
+      <p class="section-header">
+        सुपर जोन-5 <span class="block-name">ब्लाक छपरौली</span>
+        (थाना क्षेत्र–छपरौली, रमाला)
+        <span class="gp-count">कुल ग्राम पंचायत–26</span>
+      </p>
+      <table class="zone-table">
+        <thead>
+          <tr>
+            <th>सुपर जोन</th>
+            <th>जोन</th>
+            <th>जोनल अधिकारी</th>
+            <th>मुख्यालय</th>
+            <th>सेक्टर</th>
+            <th>सेक्टर पुलिस अधिकारी का नाम</th>
+            <th>मुख्यालय</th>
+            <th style="min-width:280px;">सेक्टर में लगने वाले ग्राम पंचायत का नाम</th>
+            <th>थाना</th>
+          </tr>
+        </thead>
+        <tbody>
+ 
+          <!-- ZONE 9 — Nirikshak-9 — Sectors 1–6 -->
+          <tr>
+            <td rowspan="11" class="rotated-cell">सुपर जोनल अधिकारी क्षेत्राधिकारी-5</td>
+            <td rowspan="6"><strong>9</strong></td>
+            <td rowspan="6"><input value="निरीक्षक-9" class="editable"></td>
+            <td rowspan="6"><input value="छपरौली" class="editable"></td>
+            <td><strong>1</strong></td>
+            <td><input value="उ.नि.-57" class="editable"></td>
+            <td><input value="कुडली" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">10-टांडा, 13-कुडली</textarea></td>
+            <td>छपरौली</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><input value="उ.नि.-58" class="editable"></td>
+            <td><input value="तुगाना" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">11-तुगाना, 12-नांगल, 25-बोढा</textarea></td>
+            <td>छपरौली</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><input value="उ.नि.-59" class="editable"></td>
+            <td><input value="रठौडा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">14-सिलाना, 16-हलालपुर, 15-रठौडा</textarea></td>
+            <td>छपरौली</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><input value="उ.नि.-60" class="editable"></td>
+            <td><input value="हेवा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">17-हेवा मीरपुर, 18-तिलवाडा</textarea></td>
+            <td>छपरौली</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td><input value="उ.नि.-61" class="editable"></td>
+            <td><input value="चांदनहेडी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">3-ख्वाजा नंगला, 23-ख्वाजगीरपुर चांदनहेडी, 26-बाछौड</textarea></td>
+            <td>छपरौली</td>
+          </tr>
+          <tr>
+            <td><strong>6</strong></td>
+            <td><input value="उ.नि.-62" class="editable"></td>
+            <td><input value="ककौर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">1-ककौर कलां, 2-बदरखा</textarea></td>
+            <td>छपरौली</td>
+          </tr>
+ 
+          <!-- ZONE 10 — Nirikshak-10 — Sectors 7–11 -->
+          <tr>
+            <td rowspan="5"><strong>10</strong></td>
+            <td rowspan="5"><input value="निरीक्षक-10" class="editable"></td>
+            <td rowspan="5"><input value="रमाला" class="editable"></td>
+            <td><strong>7</strong></td>
+            <td><input value="उ.नि.-63" class="editable"></td>
+            <td><input value="रमाला" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">19-किरठल, 22-रमाला</textarea></td>
+            <td>रमाला</td>
+          </tr>
+          <tr>
+            <td><strong>8</strong></td>
+            <td><input value="उ.नि.-64" class="editable"></td>
+            <td><input value="लूम्ब" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">20-लूम्ब</textarea></td>
+            <td>रमाला</td>
+          </tr>
+          <tr>
+            <td><strong>9</strong></td>
+            <td><input value="उ.नि.-65" class="editable"></td>
+            <td><input value="असारा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">21-ककडीपुर, 24-असारा चिघावी</textarea></td>
+            <td>रमाला</td>
+          </tr>
+          <tr>
+            <td><strong>10</strong></td>
+            <td><input value="उ.नि.-66" class="editable"></td>
+            <td><input value="शेरपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">4-शेरपुर, 5-लुहारा, 9-बासौली</textarea></td>
+            <td class="thana-blue">छपरौली/रमाला</td>
+          </tr>
+          <tr>
+            <td><strong>11</strong></td>
+            <td><input value="उ.नि.-67" class="editable"></td>
+            <td><input value="सूप" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">6-सौंटी, 7-सूर राजपुर, 8-मुकन्दपुर</textarea></td>
+            <td>रमाला</td>
+          </tr>
+ 
+        </tbody>
+      </table>
+    </div>
+  </div>
+ 
+ 
+  <!-- =================== SUPER ZONE 6 =================== -->
+  <div onclick="toggleDoc('sheet6')" class="collapse-header">
+    <div>
+      <h2 class="text-base font-bold">सुपर जोन-6 (ब्लाक बिनौली) — थाना क्षेत्र: बिनौली, दोघट, सि.अहीर, बालैनी</h2>
+      <p class="text-xs text-gray-500">कुल ग्राम पंचायत: 53</p>
+    </div>
+    <span class="text-blue-600 font-semibold text-sm">View ↓</span>
+  </div>
+ 
+  <div id="doc-sheet6" class="hidden bg-white p-3 rounded shadow mb-6">
+    <div class="flex justify-end gap-2 mb-3">
+      <button onclick="enableEdit('sheet6')" class="action-btn btn-edit">Edit</button>
+      <button onclick="downloadPDF('sheet6')" class="action-btn btn-pdf">Download PDF</button>
+    </div>
+    <div id="pdf-content-sheet6" class="overflow-x-auto">
+      <p class="section-header">
+        सुपर जोन-6 <span class="block-name">ब्लाक बिनौली</span>
+        (थाना क्षेत्र–बिनौली, दोघट, सि.अहीर, बालैनी)
+        <span class="gp-count">कुल ग्राम पंचायत–53</span>
+      </p>
+      <table class="zone-table">
+        <thead>
+          <tr>
+            <th>सुपर जोन</th>
+            <th>जोन</th>
+            <th>जोनल अधिकारी</th>
+            <th>मुख्यालय</th>
+            <th>सेक्टर</th>
+            <th>सेक्टर पुलिस अधिकारी का नाम</th>
+            <th>मुख्यालय</th>
+            <th style="min-width:300px;">सेक्टर में लगने वाले ग्राम पंचायत का नाम</th>
+            <th>थाना</th>
+          </tr>
+        </thead>
+        <tbody>
+ 
+          <!-- ZONE 11 — Nirikshak-11 — Sectors 1–11 -->
+          <tr>
+            <td rowspan="17" class="rotated-cell">सुपर जोनल अधिकारी क्षेत्राधिकारी-6</td>
+            <td rowspan="11"><strong>11</strong></td>
+            <td rowspan="11"><input value="निरीक्षक-11" class="editable"></td>
+            <td rowspan="11"><input value="ग्राम दाहा" class="editable"></td>
+            <td><strong>1</strong></td>
+            <td><input value="उ.नि.-68" class="editable"></td>
+            <td><input value="बरनावा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">4-चन्दायन, 5-शाहपुर बाणगंगा, 16-बरनावा, 52-शाहजहांपुर</textarea></td>
+            <td>बिनौली</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><input value="उ.नि.-69" class="editable"></td>
+            <td><input value="बेगमाबाद गढी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">1-बेगमाबाद गढी, 22-मांगरौली, 53-रहतना</textarea></td>
+            <td>दोघट</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><input value="उ.नि.-70" class="editable"></td>
+            <td><input value="रंछाड" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">29-सिरसली, 32-रंछाड</textarea></td>
+            <td>बिनौली</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><input value="उ.नि.-71" class="editable"></td>
+            <td><input value="बामनौली" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">34-बामनौली</textarea></td>
+            <td>दोघट</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td><input value="उ.नि.-72" class="editable"></td>
+            <td><input value="निरपुडा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">9-भडल, 14-निरपुडा, 27-धनौरा टीकरी</textarea></td>
+            <td>दोघट</td>
+          </tr>
+          <tr>
+            <td><strong>6</strong></td>
+            <td><input value="उ.नि.-73" class="editable"></td>
+            <td><input value="पुसार" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">8-कांहड-तालाबपुर, 28-आदमपुर, 41-पलडी, 44-पुसार</textarea></td>
+            <td>दोघट</td>
+          </tr>
+          <tr>
+            <td><strong>7</strong></td>
+            <td><input value="उ.नि.-74" class="editable"></td>
+            <td><input value="दाहा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">7-दाहा, 24-गढी कागरान</textarea></td>
+            <td>दोघट</td>
+          </tr>
+          <tr>
+            <td><strong>8</strong></td>
+            <td><input value="उ.नि.-75" class="editable"></td>
+            <td><input value="तबेलागढी" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">13-गैडबरा, 38-फौलादनगर, 40-बोपुरा, 42-तमेलागढी</textarea></td>
+            <td>दोघट</td>
+          </tr>
+          <tr>
+            <td><strong>9</strong></td>
+            <td><input value="उ.नि.-76" class="editable"></td>
+            <td><input value="आजमपुर मुलसम" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">11-पलडा, 25-आजमपुर मुलसम</textarea></td>
+            <td>दोघट</td>
+          </tr>
+          <tr>
+            <td><strong>10</strong></td>
+            <td><input value="उ.नि.-77" class="editable"></td>
+            <td><input value="झुंडपुर" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">26-झुंडपुर, 30-मिलाना, 46-मुजफ्फरपुर कनवाडा, 51-खफराना</textarea></td>
+            <td>दोघट</td>
+          </tr>
+          <tr>
+            <td><strong>11</strong></td>
+            <td><input value="उ.नि.-78" class="editable"></td>
+            <td><input value="गांगनौली" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">3-मौजिजाबाद नांगल, 23-गांगनौली, 39-इदरीशपुर, 47-सूजती</textarea></td>
+            <td>दोघट</td>
+          </tr>
+ 
+          <!-- ZONE 12 — Nirikshak-12 — Sectors 12–17 -->
+          <tr>
+            <td rowspan="6"><strong>12</strong></td>
+            <td rowspan="6"><input value="निरीक्षक-12" class="editable"></td>
+            <td rowspan="6"><input value="कस्बा बिनौली" class="editable"></td>
+            <td><strong>12</strong></td>
+            <td><input value="उ.नि.-79" class="editable"></td>
+            <td><input value="संजरपुर कैडवा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">10-संजरपुर कैडवा, 37-हजूराबाद गढी, 45-कमाला</textarea></td>
+            <td>सि0अहीर</td>
+          </tr>
+          <tr>
+            <td><strong>13</strong></td>
+            <td><input value="उ.नि.-80" class="editable"></td>
+            <td><input value="मवैकला" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">15-जैनुद्दीनपुर चिरचिटा, 17-गल्हैता, 21-मवैकला</textarea></td>
+            <td class="thana-blue">सि.अहीर/बालैनी</td>
+          </tr>
+          <tr>
+            <td><strong>14</strong></td>
+            <td><input value="उ.नि.-81" class="editable"></td>
+            <td><input value="तितरौदा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">18-तेडा, 35-नगला रवा, 36-तितरौदा, 43-मुजफ्फरपुर पोईस</textarea></td>
+            <td>सि0अहीर</td>
+          </tr>
+          <tr>
+            <td><strong>15</strong></td>
+            <td><input value="उ.नि.-82" class="editable"></td>
+            <td><input value="बिजवाडा" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">2-माखर, 31-फजलपुर, 48-बिजवाडा</textarea></td>
+            <td>बिनौली</td>
+          </tr>
+          <tr>
+            <td><strong>16</strong></td>
+            <td><input value="उ.नि.-83" class="editable"></td>
+            <td><input value="बिनौली" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">6-बिनौली, 20-पिचौकरा, 33-फखरपुर शेखपुरा, 49-दादरी</textarea></td>
+            <td>बिनौली</td>
+          </tr>
+          <tr>
+            <td><strong>17</strong></td>
+            <td><input value="उ.नि.-84" class="editable"></td>
+            <td><input value="जिवाना" class="editable"></td>
+            <td class="gp-list"><textarea class="editable" rows="1">12-जिवाना, 19-सिरसलगढ दरकावदा, 50-माल माजरा</textarea></td>
+            <td>बिनौली</td>
+          </tr>
+ 
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+function toggleDoc(id) {
+  document.getElementById("doc-" + id).classList.toggle("hidden");
+}
+
+function enableEdit(id) {
+  const container = document.getElementById("pdf-content-" + id);
+  container.querySelectorAll("input, textarea").forEach(el => {
+    el.style.border = "1px solid #3b82f6";
+    el.style.background = "#eff6ff";
+    el.style.borderRadius = "3px";
+  });
+}
+
+function downloadPDF(id) {
+  const element = document.getElementById("pdf-content-" + id);
+  const opt = {
+    margin: 0.3,
+    filename: `active-duty-zone-${id}.pdf`,
+    image: { type: 'jpeg', quality: 1 },
+    html2canvas: { scale: 3 },
+    jsPDF: { unit: 'in', format: 'a3', orientation: 'landscape' }
+  };
+  html2pdf().set(opt).from(element).save();
+}
+</script>
+
+{% endblock %}
